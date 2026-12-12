@@ -18,13 +18,30 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel 3
 
+      - name: Package (same steps as a release)
+        run: bash scripts/package_macos.sh ci
+
+      # Diagnostic only: shows whether the previously published v0.1.0 AU loads
+      # on a clean Mac, to compare against the new build below.
+      - name: Diagnose published v0.1.0 AU
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p old-release
+          gh release download v0.1.0 -R "${{ github.repository }}" -p '*-AU.zip' -D old-release
+          bash scripts/validate_au.sh old-release/*-AU.zip
+
+      - name: Validate AU with auval
+        run: bash scripts/validate_au.sh build/AutoDuck_artefacts/Release/Auto-Duck-ci-macOS-AU.zip
+
       - name: Upload plugin artifacts
         uses: actions/upload-artifact@v4
         with:
           name: AutoDuck-macOS
           path: |
-            build/AutoDuck_artefacts/Release/AU
-            build/AutoDuck_artefacts/Release/VST3
+            build/AutoDuck_artefacts/Release/Auto-Duck-ci-macOS-AU.zip
+            build/AutoDuck_artefacts/Release/Auto-Duck-ci-macOS-VST3.zip
           if-no-files-found: error
 
   linux:
