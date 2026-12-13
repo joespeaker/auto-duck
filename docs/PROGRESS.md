@@ -2,7 +2,7 @@
 
 Living status document. Update this as work lands.
 
-**Last updated:** 2026-07-21 (groundwork + custom UI first pass)
+**Last updated:** 2026-12-12 (release builds fixed and auval-validated in CI)
 
 ## Phase overview
 
@@ -10,7 +10,7 @@ Living status document. Update this as work lands.
 |-------|--------|
 | 1. Groundwork — repo, docs, CMake/JUCE project, buses, parameters | ✅ Done |
 | 2. Core DSP — envelope follower, gate engine, lookahead, presets | ✅ Done (needs listening tests on real hardware) |
-| 3. Validation — macOS CI build, `auval`, Logic Pro smoke test | 🔶 CI in place; `auval`/Logic pending (needs a Mac) |
+| 3. Validation — macOS CI build, `auval`, Logic Pro smoke test | 🔶 `auval` passes in CI on the shipped zip; Logic smoke test pending |
 | 4. Custom UI — robot duck mascot, real-time pose, mode visuals, trigger light | ✅ Done (first pass, programmatic artwork) |
 | 5. Polish — final artwork, resizing, manual/screenshots, versioning | ⬜ Not started |
 
@@ -51,7 +51,13 @@ Living status document. Update this as work lands.
 
 ## Pending
 
-- [ ] Run `auval -v aufx Adck Jspk` and a Logic Pro smoke test on real macOS hardware.
+- [x] `auval -v aufx Adck Jspk` runs in CI (macOS runner) against the exact release zip, and the
+      release workflow won't publish if it fails (`scripts/package_macos.sh`, `scripts/validate_au.sh`).
+- [ ] Logic Pro smoke test on real hardware with the v0.1.1+ build.
+- Known issue, fixed for v0.1.1: the **v0.1.0 release only loads on macOS 26 (Tahoe) or newer**.
+  It was built with no deployment target, so it picked up the CI runner's OS (`minos 26.0`) and
+  was arm64-only. On older macOS, auval fails with `OpenAComponent: result: -1`. v0.1.1+ is
+  universal (x86_64 + arm64) with a macOS 11.0 minimum and a full-bundle ad-hoc signature.
 - [ ] Listening tests: verify attack/release feel, hold anti-chatter behavior on choppy
       sidechain material, and confirm full-mute is truly silent end-to-end.
 - [ ] UI polish (Phase 5): resizable editor, hover/focus states on knobs, possible dedicated
